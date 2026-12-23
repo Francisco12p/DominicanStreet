@@ -13,6 +13,13 @@ namespace DominicanStreet.Combat
         Recovery
     }
 
+    public enum CombatState
+    {
+        Normal,
+        Hitstun,
+        Blockstun
+    }
+
     /// <summary>
     /// Ejecuta ataques, calcula cajas propias (hitbox/hurtbox) y aplica dano a 60 Hz.
     /// No usa Rigidbody ni colliders de PhysX.
@@ -31,6 +38,8 @@ namespace DominicanStreet.Combat
 
         public MoveData CurrentMove { get; private set; }
         public AttackPhase CurrentPhase { get; private set; } = AttackPhase.None;
+        public CombatState State { get; private set; } = CombatState.Normal;
+        public int StunFramesRemaining { get; private set; }
         public int MoveFrame { get; private set; }
         public bool HasConnectedCurrentMove { get; private set; }
         public bool HasActiveHitbox { get; private set; }
@@ -38,6 +47,7 @@ namespace DominicanStreet.Combat
         public string LastEvent { get; private set; } = "—";
         public FighterHealth Health => health;
         public FighterMotor Motor => motor;
+        public SimulationClock Clock => simulationClock;
 
         /// <summary>
         /// Cuando es true (ej. en hitstun/blockstun en la Tarea 6), no puede iniciar nuevos ataques.
@@ -85,6 +95,23 @@ namespace DominicanStreet.Combat
         {
             HasActiveHitbox = false;
 
+            if (State != CombatState.Normal)
+            {
+                StunFramesRemaining--;
+                if (StunFramesRemaining <= 0)
+                {
+                    StunFramesRemaining = 0;
+                    State = CombatState.Normal;
+                    CanAttack = true;
+                    if (motor != null)
+                    {
+                        motor.CanMove = true;
+                    }
+                }
+
+                return;
+            }
+
             if (CurrentMove == null)
             {
                 TryStartAttackFromBuffer(frame);
@@ -110,11 +137,126 @@ namespace DominicanStreet.Combat
                     if (ActiveHitbox.Overlaps(targetHurtbox))
                     {
                         HasConnectedCurrentMove = true;
-                        int dmg = CurrentMove.damage;
-                        opponent.Health?.ApplyDamage(dmg);
-                        LastEvent = $"{CurrentMove.moveName} (-{dmg} HP) @{frame}";
+                        int attackerFacing = motor != null ? motor.Facing : 1;
+                        bool blocked = opponent.ReceiveHit(CurrentMove, attackerFacing, this);
+
+                        if (blocked)
+                        {
+                            LastEvent = $"{CurrentMove.moveName} BLOQUEADO (-{CurrentMove.chipDamage}) @{frame}";
+                        }
+                        else
+                        {
+                            LastEvent = $"{CurrentMove.moveName} (-{CurrentMove.damage} HP) @{frame}";
+                        }
+
+                        if (simulationClock != null && CurrentMove.hitstopFrames > 0)
+                        {
+                            simulationClock.TriggerHitstop(CurrentMove.hitstopFrames);
+                        }
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Procesa un impacto entrante: decide bloqueo alto/bajo, dano o chipDamage, stun y pushback.
+        /// </summary>
+        public bool ReceiveHit(MoveData move, int attackerFacing, FighterCombat attacker)
+        {
+            if (move == null)
+            {
+                return false;
+            }
+
+            bool blocked = CanBlockMove(move);
+
+            if (blocked)
+            {
+                health?.ApplyDamage(move.chipDamage);
+                State = CombatState.Blockstun;
+                StunFramesRemaining = Mathf.Max(1, move.blockstunFrames);
+                ApplyMutualPushback(attackerFacing * move.pushbackOnBlock, attacker);
+            }
+            else
+            {
+                CancelCurrentMove();
+                health?.ApplyDamage(move.damage);
+                State = CombatState.Hitstun;
+                StunFramesRemaining = Mathf.Max(1, move.hitstunFrames);
+                ApplyMutualPushback(attackerFacing * move.pushbackOnHit, attacker);
+            }
+
+            CanAttack = false;
+            if (motor != null)
+            {
+                motor.CanMove = false;
+            }
+
+            return blocked;
+        }
+
+        public void ResetCombatState()
+        {
+            CancelCurrentMove();
+            State = CombatState.Normal;
+            StunFramesRemaining = 0;
+            CanAttack = true;
+            LastEvent = "—";
+
+            if (motor != null)
+            {
+                motor.CanMove = true;
+            }
+        }
+
+        private bool CanBlockMove(MoveData move)
+        {
+            if (motor == null || inputProvider == null)
+            {
+                return false;
+            }
+
+            // No puedes bloquear mientras atacas, en hitstun o en el aire.
+            if (CurrentMove != null || State == CombatState.Hitstun || !motor.IsGrounded)
+            {
+                return false;
+            }
+
+            FighterInputFrame input = inputProvider.CurrentInput;
+            bool holdingBack = (input.MoveX * motor.Facing) < 0;
+            if (!holdingBack)
+            {
+                return false;
+            }
+
+            bool crouching = motor.State == FighterMovementState.Crouch || input.MoveY < 0;
+            switch (move.hitHeight)
+            {
+                case HitHeight.High:
+                    return !crouching;
+                case HitHeight.Mid:
+                    return true;
+                case HitHeight.Low:
+                    return crouching;
+                default:
+                    return true;
+            }
+        }
+
+        private void ApplyMutualPushback(float signedDistance, FighterCombat attacker)
+        {
+            if (motor == null || Mathf.Abs(signedDistance) < 0.0001f)
+            {
+                return;
+            }
+
+            float applied = motor.ApplyPushback(signedDistance);
+            float leftover = signedDistance - applied;
+
+            // Si el defensor esta contra la esquina, el resto del empuje desplaza al atacante hacia atras.
+            if (Mathf.Abs(leftover) > 0.001f && attacker != null && attacker.Motor != null)
+            {
+                attacker.Motor.ApplyPushback(-leftover);
             }
         }
 
@@ -228,9 +370,21 @@ namespace DominicanStreet.Combat
 
         private void OnDrawGizmos()
         {
-            // Hurtbox en verde
+            // Hurtbox: verde normal, amarillo hitstun, cian blockstun
             CombatBox2D hurt = GetHurtbox();
-            Gizmos.color = new Color(0.15f, 0.95f, 0.25f, 0.9f);
+            if (State == CombatState.Hitstun)
+            {
+                Gizmos.color = new Color(1f, 0.85f, 0.1f, 0.95f);
+            }
+            else if (State == CombatState.Blockstun)
+            {
+                Gizmos.color = new Color(0.15f, 0.85f, 1f, 0.95f);
+            }
+            else
+            {
+                Gizmos.color = new Color(0.15f, 0.95f, 0.25f, 0.9f);
+            }
+
             Gizmos.DrawWireCube(new Vector3(hurt.Center.x, hurt.Center.y, 0f), new Vector3(hurt.Size.x, hurt.Size.y, 0.4f));
 
             // Hitbox activa en rojo

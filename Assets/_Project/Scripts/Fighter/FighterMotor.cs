@@ -111,6 +111,18 @@ namespace DominicanStreet.Fighter
             ApplyTransform();
         }
 
+        /// <summary>
+        /// Aplica un desplazamiento horizontal instantaneo (pushback de golpe/bloqueo), respetando los limites del escenario.
+        /// Devuelve la distancia realmente aplicada.
+        /// </summary>
+        public float ApplyPushback(float deltaX)
+        {
+            float oldX = PosX;
+            PosX = ClampToStage(PosX + deltaX);
+            ApplyTransform();
+            return PosX - oldX;
+        }
+
         public void ResetTo(float startX, int facingDirection)
         {
             PosX = ClampToStage(startX);

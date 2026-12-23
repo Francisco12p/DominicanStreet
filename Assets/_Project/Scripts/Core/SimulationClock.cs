@@ -21,6 +21,8 @@ namespace DominicanStreet.Core
         public int CurrentFrame { get; private set; }
         public int StepsLastSecond { get; private set; }
         public bool IsPaused { get; private set; }
+        public int HitstopFramesRemaining { get; private set; }
+        public bool IsInHitstop => HitstopFramesRemaining > 0;
 
         /// <summary>
         /// Se dispara al final de cada paso fijo de simulacion con el numero de cuadro actual.
@@ -101,6 +103,19 @@ namespace DominicanStreet.Core
             IsPaused = false;
         }
 
+        public void TriggerHitstop(int frames)
+        {
+            if (frames <= 0)
+            {
+                return;
+            }
+
+            if (frames > HitstopFramesRemaining)
+            {
+                HitstopFramesRemaining = frames;
+            }
+        }
+
         public void ResetClock()
         {
             CurrentFrame = 0;
@@ -108,6 +123,7 @@ namespace DominicanStreet.Core
             _rateTimer = 0.0;
             _stepsThisSecond = 0;
             StepsLastSecond = 0;
+            HitstopFramesRemaining = 0;
         }
 
         /// <summary>
@@ -117,6 +133,12 @@ namespace DominicanStreet.Core
         {
             CurrentFrame++;
             _stepsThisSecond++;
+
+            if (HitstopFramesRemaining > 0)
+            {
+                HitstopFramesRemaining--;
+                return;
+            }
 
             for (int i = 0; i < _tickables.Count; i++)
             {

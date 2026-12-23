@@ -14,6 +14,8 @@ namespace DominicanStreet.Combat
         [SerializeField] private bool drawBoxesInGameView = true;
 
         private Texture2D _hurtboxTex;
+        private Texture2D _hitstunTex;
+        private Texture2D _blockstunTex;
         private Texture2D _hitboxTex;
         private GUIStyle _boxStyle;
         private GUIStyle _labelStyle;
@@ -21,12 +23,16 @@ namespace DominicanStreet.Combat
         private void Awake()
         {
             _hurtboxTex = MakeSolidTexture(new Color(0.1f, 0.9f, 0.2f, 0.22f));
+            _hitstunTex = MakeSolidTexture(new Color(1f, 0.85f, 0.1f, 0.35f));
+            _blockstunTex = MakeSolidTexture(new Color(0.15f, 0.85f, 1f, 0.35f));
             _hitboxTex = MakeSolidTexture(new Color(1f, 0.15f, 0.15f, 0.45f));
         }
 
         private void OnDestroy()
         {
             if (_hurtboxTex != null) Destroy(_hurtboxTex);
+            if (_hitstunTex != null) Destroy(_hitstunTex);
+            if (_blockstunTex != null) Destroy(_blockstunTex);
             if (_hitboxTex != null) Destroy(_hitboxTex);
         }
 
@@ -66,8 +72,14 @@ namespace DominicanStreet.Combat
 
             float width = 330f;
             float xRight = Screen.width - width - 16f;
-            DrawFighterPanel("P1 Combate", player1, new Rect(16f, 236f, width, 96f));
-            DrawFighterPanel("P2 Combate", player2, new Rect(xRight, 16f, width, 96f));
+            DrawFighterPanel("P1 Combate", player1, new Rect(16f, 236f, width, 116f));
+            DrawFighterPanel("P2 Combate", player2, new Rect(xRight, 16f, width, 116f));
+
+            var clock = player1 != null ? player1.Clock : (player2 != null ? player2.Clock : null);
+            if (clock != null && clock.IsInHitstop)
+            {
+                GUI.Box(new Rect(Screen.width * 0.5f - 85f, 16f, 170f, 34f), $"HITSTOP ({clock.HitstopFramesRemaining}f)", _boxStyle);
+            }
         }
 
         private void DrawFighterPanel(string title, FighterCombat combat, Rect rect)
@@ -84,8 +96,9 @@ namespace DominicanStreet.Combat
             string moveName = combat.CurrentMove != null ? combat.CurrentMove.moveName : "Ninguno";
 
             GUI.Label(new Rect(rect.x + 10, rect.y + 24, rect.width - 20, 20), $"HP: {hp}/{maxHp}   |   Fase: {combat.CurrentPhase} (f{combat.MoveFrame})", _labelStyle);
-            GUI.Label(new Rect(rect.x + 10, rect.y + 44, rect.width - 20, 20), $"Golpe: {moveName}", _labelStyle);
-            GUI.Label(new Rect(rect.x + 10, rect.y + 64, rect.width - 20, 20), $"Ultimo impacto: {combat.LastEvent}", _labelStyle);
+            GUI.Label(new Rect(rect.x + 10, rect.y + 44, rect.width - 20, 20), $"Estado: {combat.State} ({combat.StunFramesRemaining}f)", _labelStyle);
+            GUI.Label(new Rect(rect.x + 10, rect.y + 64, rect.width - 20, 20), $"Golpe: {moveName}", _labelStyle);
+            GUI.Label(new Rect(rect.x + 10, rect.y + 84, rect.width - 20, 20), $"Ultimo impacto: {combat.LastEvent}", _labelStyle);
         }
 
         private void DrawFighterBoxes(UnityEngine.Camera cam, FighterCombat combat)
@@ -95,7 +108,17 @@ namespace DominicanStreet.Combat
                 return;
             }
 
-            DrawWorldBox(cam, combat.GetHurtbox(), _hurtboxTex);
+            Texture2D hurtTex = _hurtboxTex;
+            if (combat.State == CombatState.Hitstun)
+            {
+                hurtTex = _hitstunTex;
+            }
+            else if (combat.State == CombatState.Blockstun)
+            {
+                hurtTex = _blockstunTex;
+            }
+
+            DrawWorldBox(cam, combat.GetHurtbox(), hurtTex);
 
             if (combat.HasActiveHitbox)
             {
