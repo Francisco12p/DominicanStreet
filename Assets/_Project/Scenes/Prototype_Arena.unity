@@ -481,6 +481,8 @@ GameObject:
   - component: {fileID: 459864580}
   - component: {fileID: 459864578}
   - component: {fileID: 459864579}
+  - component: {fileID: 459864582}
+  - component: {fileID: 459864581}
   m_Layer: 0
   m_Name: p1
   m_TagString: Untagged
@@ -537,6 +539,41 @@ Transform:
   - {fileID: 589455494}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &459864581
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459864577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 539f4f9f353a6744eadd831e29efec26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.Combat.FighterCombat
+  simulationClock: {fileID: 1280272220}
+  inputProvider: {fileID: 503437222}
+  motor: {fileID: 459864578}
+  health: {fileID: 459864582}
+  opponent: {fileID: 1454624642}
+  moves:
+  - {fileID: 11400000, guid: f51a1833eb7d8ee418e494989b8fe996, type: 2}
+  - {fileID: 11400000, guid: 462550c84a698544795d415e744fc17e, type: 2}
+  - {fileID: 11400000, guid: e5951ee2f874dbf4e954571a9661d445, type: 2}
+  - {fileID: 11400000, guid: a60bb51d16589d845a374a4b559633db, type: 2}
+--- !u!114 &459864582
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459864577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e479ddb412b9b42a8332e13426d6e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.Combat.FighterHealth
+  maxHealth: 100
 --- !u!1 &503437221
 GameObject:
   m_ObjectHideFlags: 0
@@ -907,6 +944,7 @@ GameObject:
   - component: {fileID: 1280272221}
   - component: {fileID: 1280272220}
   - component: {fileID: 1280272219}
+  - component: {fileID: 1280272222}
   m_Layer: 0
   m_Name: SimulationRoot
   m_TagString: Untagged
@@ -960,6 +998,21 @@ Transform:
   - {fileID: 509835691}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1280272222
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1280272218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e612fb7723059c742a0fe4c02826049d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.Combat.CombatDebugVisualizer
+  player1: {fileID: 459864581}
+  player2: {fileID: 1454624642}
+  drawBoxesInGameView: 1
 --- !u!1 &1407721005
 GameObject:
   m_ObjectHideFlags: 0
@@ -1083,6 +1136,8 @@ GameObject:
   - component: {fileID: 1454624641}
   - component: {fileID: 1454624640}
   - component: {fileID: 1454624639}
+  - component: {fileID: 1454624643}
+  - component: {fileID: 1454624642}
   m_Layer: 0
   m_Name: p2
   m_TagString: Untagged
@@ -1139,6 +1194,41 @@ Transform:
   - {fileID: 2133253312}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1454624642
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454624638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 539f4f9f353a6744eadd831e29efec26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.Combat.FighterCombat
+  simulationClock: {fileID: 1280272220}
+  inputProvider: {fileID: 509835690}
+  motor: {fileID: 1454624640}
+  health: {fileID: 1454624643}
+  opponent: {fileID: 459864581}
+  moves:
+  - {fileID: 11400000, guid: 462550c84a698544795d415e744fc17e, type: 2}
+  - {fileID: 11400000, guid: f51a1833eb7d8ee418e494989b8fe996, type: 2}
+  - {fileID: 11400000, guid: a60bb51d16589d845a374a4b559633db, type: 2}
+  - {fileID: 11400000, guid: e5951ee2f874dbf4e954571a9661d445, type: 2}
+--- !u!114 &1454624643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454624638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01e479ddb412b9b42a8332e13426d6e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.Combat.FighterHealth
+  maxHealth: 100
 --- !u!1 &1753590865
 GameObject:
   m_ObjectHideFlags: 0

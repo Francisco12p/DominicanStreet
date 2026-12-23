@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e52bd3abf8feef47a57823b946e5e8d, type: 3}
+  m_Name: Move_LK
+  m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.Combat.MoveData
+  moveName: Move_LK
+  button: 4
+  hitHeight: 2
+  startupFrames: 6
+  activeFrames: 3
+  recoveryFrames: 9
+  damage: 8
+  chipDamage: 1
+  hitboxOffset: {x: 1.1, y: 0.65}
+  hitboxSize: {x: 1.25, y: 0.45}
+  hitstopFrames: 5
+  hitstunFrames: 14
+  blockstunFrames: 10
+  pushbackOnHit: 0.55
+  pushbackOnBlock: 0.45
