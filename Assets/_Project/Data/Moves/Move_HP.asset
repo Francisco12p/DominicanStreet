@@ -15,15 +15,17 @@ MonoBehaviour:
   moveName: Move_HP
   button: 2
   hitHeight: 0
-  startupFrames: 8
+  startupFrames: 12
   activeFrames: 4
-  recoveryFrames: 14
+  recoveryFrames: 20
   damage: 14
   chipDamage: 1
   hitboxOffset: {x: 1.15, y: 1.35}
   hitboxSize: {x: 1.35, y: 0.65}
-  hitstopFrames: 5
-  hitstunFrames: 14
-  blockstunFrames: 10
-  pushbackOnHit: 0.55
-  pushbackOnBlock: 0.45
+  hitstopFrames: 9
+  hitstunFrames: 20
+  blockstunFrames: 14
+  pushbackOnHit: 0.7
+  pushbackOnBlock: 0.55
+  cancelInto: []
+  allowCancelOnBlock: 1

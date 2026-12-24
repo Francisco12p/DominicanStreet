@@ -96,7 +96,8 @@ namespace DominicanStreet.Combat
             string moveName = combat.CurrentMove != null ? combat.CurrentMove.moveName : "Ninguno";
 
             GUI.Label(new Rect(rect.x + 10, rect.y + 24, rect.width - 20, 20), $"HP: {hp}/{maxHp}   |   Fase: {combat.CurrentPhase} (f{combat.MoveFrame})", _labelStyle);
-            GUI.Label(new Rect(rect.x + 10, rect.y + 44, rect.width - 20, 20), $"Estado: {combat.State} ({combat.StunFramesRemaining}f)", _labelStyle);
+            string comboText = combat.ComboCount > 1 ? $"  |  Combo: x{combat.ComboCount}" : string.Empty;
+            GUI.Label(new Rect(rect.x + 10, rect.y + 44, rect.width - 20, 20), $"Estado: {combat.State} ({combat.StunFramesRemaining}f){comboText}", _labelStyle);
             GUI.Label(new Rect(rect.x + 10, rect.y + 64, rect.width - 20, 20), $"Golpe: {moveName}", _labelStyle);
             GUI.Label(new Rect(rect.x + 10, rect.y + 84, rect.width - 20, 20), $"Ultimo impacto: {combat.LastEvent}", _labelStyle);
         }

@@ -42,6 +42,8 @@ namespace DominicanStreet.Combat
         public int StunFramesRemaining { get; private set; }
         public int MoveFrame { get; private set; }
         public bool HasConnectedCurrentMove { get; private set; }
+        public bool LastHitWasBlocked { get; private set; }
+        public int ComboCount { get; private set; }
         public bool HasActiveHitbox { get; private set; }
         public CombatBox2D ActiveHitbox { get; private set; }
         public string LastEvent { get; private set; } = "—";
@@ -95,6 +97,11 @@ namespace DominicanStreet.Combat
         {
             HasActiveHitbox = false;
 
+            if (ComboCount > 0 && opponent != null && opponent.State != CombatState.Hitstun)
+            {
+                ComboCount = 0;
+            }
+
             if (State != CombatState.Normal)
             {
                 StunFramesRemaining--;
@@ -115,6 +122,12 @@ namespace DominicanStreet.Combat
             if (CurrentMove == null)
             {
                 TryStartAttackFromBuffer(frame);
+                return;
+            }
+
+            // Cadena de combo: solo permite cancelar si el golpe actual ya conecto (hit o block segun MoveData).
+            if (HasConnectedCurrentMove && TryCancelIntoCombo(frame))
+            {
                 return;
             }
 
@@ -139,14 +152,18 @@ namespace DominicanStreet.Combat
                         HasConnectedCurrentMove = true;
                         int attackerFacing = motor != null ? motor.Facing : 1;
                         bool blocked = opponent.ReceiveHit(CurrentMove, attackerFacing, this);
+                        LastHitWasBlocked = blocked;
 
                         if (blocked)
                         {
+                            ComboCount = 0;
                             LastEvent = $"{CurrentMove.moveName} BLOQUEADO (-{CurrentMove.chipDamage}) @{frame}";
                         }
                         else
                         {
-                            LastEvent = $"{CurrentMove.moveName} (-{CurrentMove.damage} HP) @{frame}";
+                            ComboCount++;
+                            string comboTag = ComboCount > 1 ? $" [COMBO x{ComboCount}]" : string.Empty;
+                            LastEvent = $"{CurrentMove.moveName} (-{CurrentMove.damage} HP){comboTag} @{frame}";
                         }
 
                         if (simulationClock != null && CurrentMove.hitstopFrames > 0)
@@ -200,6 +217,7 @@ namespace DominicanStreet.Combat
             CancelCurrentMove();
             State = CombatState.Normal;
             StunFramesRemaining = 0;
+            ComboCount = 0;
             CanAttack = true;
             LastEvent = "—";
 
@@ -266,12 +284,48 @@ namespace DominicanStreet.Combat
             CurrentPhase = AttackPhase.None;
             MoveFrame = 0;
             HasConnectedCurrentMove = false;
+            LastHitWasBlocked = false;
             HasActiveHitbox = false;
 
             if (motor != null)
             {
                 motor.CanMove = true;
             }
+        }
+
+        private bool TryCancelIntoCombo(int frame)
+        {
+            if (CurrentMove == null || CurrentMove.cancelInto == null || CurrentMove.cancelInto.Length == 0)
+            {
+                return false;
+            }
+
+            if (LastHitWasBlocked && !CurrentMove.allowCancelOnBlock)
+            {
+                return false;
+            }
+
+            if (inputProvider == null || inputProvider.Buffer == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < CurrentMove.cancelInto.Length; i++)
+            {
+                MoveData nextMove = CurrentMove.cancelInto[i];
+                if (nextMove == null)
+                {
+                    continue;
+                }
+
+                if (inputProvider.Buffer.TryConsume(nextMove.button, frame))
+                {
+                    StartMove(nextMove);
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void TryStartAttackFromBuffer(int frame)

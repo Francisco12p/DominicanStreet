@@ -34,12 +34,16 @@ namespace DominicanStreet.Combat
         public Vector2 hitboxOffset = new Vector2(0.95f, 1.35f);
         public Vector2 hitboxSize = new Vector2(1.1f, 0.55f);
 
-        [Header("Impacto y bloqueo (usado en Tarea 6)")]
+        [Header("Impacto y bloqueo")]
         [Min(0)] public int hitstopFrames = 5;
         [Min(0)] public int hitstunFrames = 14;
         [Min(0)] public int blockstunFrames = 10;
         [Min(0f)] public float pushbackOnHit = 0.55f;
         [Min(0f)] public float pushbackOnBlock = 0.45f;
+
+        [Header("Cadenas de combo (solo al conectar)")]
+        public MoveData[] cancelInto;
+        public bool allowCancelOnBlock = true;
 
         public int TotalFrames => startupFrames + activeFrames + recoveryFrames;
     }

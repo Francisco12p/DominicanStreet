@@ -15,9 +15,9 @@ MonoBehaviour:
   moveName: Move_LP
   button: 1
   hitHeight: 0
-  startupFrames: 4
+  startupFrames: 6
   activeFrames: 3
-  recoveryFrames: 7
+  recoveryFrames: 10
   damage: 6
   chipDamage: 1
   hitboxOffset: {x: 0.95, y: 1.35}
@@ -27,3 +27,7 @@ MonoBehaviour:
   blockstunFrames: 10
   pushbackOnHit: 0.55
   pushbackOnBlock: 0.45
+  cancelInto:
+  - {fileID: 11400000, guid: a60bb51d16589d845a374a4b559633db, type: 2}
+  - {fileID: 11400000, guid: e5951ee2f874dbf4e954571a9661d445, type: 2}
+  allowCancelOnBlock: 1

@@ -15,6 +15,21 @@ namespace DominicanStreet.Input
 
         private GUIStyle _boxStyle;
         private GUIStyle _labelStyle;
+        private float _fpsTimer;
+        private int _fpsFrames;
+        private int _currentFps;
+
+        private void Update()
+        {
+            _fpsFrames++;
+            _fpsTimer += Time.unscaledDeltaTime;
+            if (_fpsTimer >= 0.5f)
+            {
+                _currentFps = Mathf.RoundToInt(_fpsFrames / _fpsTimer);
+                _fpsFrames = 0;
+                _fpsTimer = 0f;
+            }
+        }
 
         private void EnsureStyles()
         {
@@ -46,7 +61,7 @@ namespace DominicanStreet.Input
             GUI.Box(new Rect(16, 16, 360, 210), "DominicanStreet — Debug Tarea 2", _boxStyle);
 
             float y = 46f;
-            GUI.Label(new Rect(28, y, 336, 22), $"Frame: {frame}   |   Steps/s: {sps} (objetivo: 60)", _labelStyle);
+            GUI.Label(new Rect(28, y, 336, 22), $"Frame: {frame}   |   Steps/s: {sps}/60   |   FPS: {_currentFps}", _labelStyle);
             y += 28f;
 
             DrawPlayerBlock("P1 (WASD + F/G/V/B)", player1, frame, ref y);
