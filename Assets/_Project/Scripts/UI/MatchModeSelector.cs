@@ -22,6 +22,7 @@ namespace DominicanStreet.UI
     {
         [Header("Referencias")]
         [SerializeField] private SimulationClock simulationClock;
+        [SerializeField] private RoundManager roundManager;
         [SerializeField] private FighterMotor player1Motor;
         [SerializeField] private FighterMotor player2Motor;
         [SerializeField] private FighterCombat player1Combat;
@@ -47,13 +48,36 @@ namespace DominicanStreet.UI
             }
         }
 
+        private void OnEnable()
+        {
+            if (roundManager != null)
+            {
+                roundManager.OnReturnToMenuRequested += ShowMenu;
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (roundManager != null)
+            {
+                roundManager.OnReturnToMenuRequested -= ShowMenu;
+            }
+        }
+
         private void Update()
         {
+            // Cuando RoundManager esta presente, Esc gestiona la pausa y Tab vuelve al menu si se necesita.
             Keyboard kb = Keyboard.current;
-            if (kb != null && kb.tabKey.wasPressedThisFrame)
+            if (kb != null && kb.tabKey.wasPressedThisFrame && (roundManager == null || !roundManager.IsPaused))
             {
                 ToggleMenu();
             }
+        }
+
+        public void ShowMenu()
+        {
+            _menuVisible = true;
+            simulationClock?.Pause();
         }
 
         public void ToggleMenu()
@@ -92,16 +116,24 @@ namespace DominicanStreet.UI
             if (player2Motor != null) player2Motor.SetInputSource(activeSource);
             if (player2Combat != null) player2Combat.SetInputSource(activeSource);
 
-            // Reinicio rapido al elegir modo
-            player1Motor?.ResetTo(-2f, 1);
-            player2Motor?.ResetTo(2f, -1);
-            player1Combat?.ResetCombatState();
-            player2Combat?.ResetCombatState();
-            player1Combat?.Health?.ResetHealth();
-            player2Combat?.Health?.ResetHealth();
+            // Reinicio rapido al elegir modo (RoundManager inicia con "¡Dale!")
+            if (roundManager != null)
+            {
+                _menuVisible = false;
+                roundManager.StartNewMatch();
+            }
+            else
+            {
+                player1Motor?.ResetTo(-2f, 1);
+                player2Motor?.ResetTo(2f, -1);
+                player1Combat?.ResetCombatState();
+                player2Combat?.ResetCombatState();
+                player1Combat?.Health?.ResetHealth();
+                player2Combat?.Health?.ResetHealth();
 
-            _menuVisible = false;
-            simulationClock?.Resume();
+                _menuVisible = false;
+                simulationClock?.Resume();
+            }
         }
 
         private void EnsureStyles()
