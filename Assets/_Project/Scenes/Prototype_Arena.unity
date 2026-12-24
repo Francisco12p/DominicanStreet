@@ -945,6 +945,7 @@ GameObject:
   - component: {fileID: 1280272220}
   - component: {fileID: 1280272219}
   - component: {fileID: 1280272222}
+  - component: {fileID: 1280272223}
   m_Layer: 0
   m_Name: SimulationRoot
   m_TagString: Untagged
@@ -1013,6 +1014,26 @@ MonoBehaviour:
   player1: {fileID: 459864581}
   player2: {fileID: 1454624642}
   drawBoxesInGameView: 1
+--- !u!114 &1280272223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1280272218}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f782edd87cdd6414fb2e6c2d11020e96, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.UI.MatchModeSelector
+  simulationClock: {fileID: 1280272220}
+  player1Motor: {fileID: 459864578}
+  player2Motor: {fileID: 1454624640}
+  player1Combat: {fileID: 459864581}
+  player2Combat: {fileID: 1454624642}
+  player2HumanInput: {fileID: 509835690}
+  player2BotInput: {fileID: 1454624644}
+  showMenuOnStart: 1
 --- !u!1 &1407721005
 GameObject:
   m_ObjectHideFlags: 0
@@ -1138,6 +1159,7 @@ GameObject:
   - component: {fileID: 1454624639}
   - component: {fileID: 1454624643}
   - component: {fileID: 1454624642}
+  - component: {fileID: 1454624644}
   m_Layer: 0
   m_Name: p2
   m_TagString: Untagged
@@ -1229,6 +1251,26 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.Combat.FighterHealth
   maxHealth: 100
+--- !u!114 &1454624644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1454624638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f351f85276337f14cb2ef0596ac269f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DominicanStreet.Input.FighterBotBrain
+  playerSlot: 1
+  difficulty: 1
+  simulationClock: {fileID: 1280272220}
+  selfMotor: {fileID: 1454624640}
+  opponentMotor: {fileID: 459864578}
+  selfCombat: {fileID: 1454624642}
+  opponentCombat: {fileID: 459864581}
+  bufferWindowFrames: 8
 --- !u!1 &1753590865
 GameObject:
   m_ObjectHideFlags: 0

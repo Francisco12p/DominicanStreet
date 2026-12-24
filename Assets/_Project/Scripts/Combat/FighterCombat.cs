@@ -36,6 +36,14 @@ namespace DominicanStreet.Combat
         [Header("Movimientos (ScriptableObjects)")]
         [SerializeField] private MoveData[] moves;
 
+        private IFighterInputSource _inputSourceOverride;
+        private IFighterInputSource ActiveInput => _inputSourceOverride ?? inputProvider;
+
+        public void SetInputSource(IFighterInputSource source)
+        {
+            _inputSourceOverride = source;
+        }
+
         public MoveData CurrentMove { get; private set; }
         public AttackPhase CurrentPhase { get; private set; } = AttackPhase.None;
         public CombatState State { get; private set; } = CombatState.Normal;
@@ -229,7 +237,7 @@ namespace DominicanStreet.Combat
 
         private bool CanBlockMove(MoveData move)
         {
-            if (motor == null || inputProvider == null)
+            if (motor == null || ActiveInput == null)
             {
                 return false;
             }
@@ -240,7 +248,7 @@ namespace DominicanStreet.Combat
                 return false;
             }
 
-            FighterInputFrame input = inputProvider.CurrentInput;
+            FighterInputFrame input = ActiveInput.CurrentInput;
             bool holdingBack = (input.MoveX * motor.Facing) < 0;
             if (!holdingBack)
             {
@@ -305,7 +313,7 @@ namespace DominicanStreet.Combat
                 return false;
             }
 
-            if (inputProvider == null || inputProvider.Buffer == null)
+            if (ActiveInput == null || ActiveInput.Buffer == null)
             {
                 return false;
             }
@@ -318,7 +326,7 @@ namespace DominicanStreet.Combat
                     continue;
                 }
 
-                if (inputProvider.Buffer.TryConsume(nextMove.button, frame))
+                if (ActiveInput.Buffer.TryConsume(nextMove.button, frame))
                 {
                     StartMove(nextMove);
                     return true;
@@ -330,7 +338,7 @@ namespace DominicanStreet.Combat
 
         private void TryStartAttackFromBuffer(int frame)
         {
-            if (!CanAttack || inputProvider == null || inputProvider.Buffer == null || moves == null || moves.Length == 0)
+            if (!CanAttack || ActiveInput == null || ActiveInput.Buffer == null || moves == null || moves.Length == 0)
             {
                 return;
             }
@@ -338,7 +346,7 @@ namespace DominicanStreet.Combat
             for (int i = 0; i < ButtonPriority.Length; i++)
             {
                 FighterButton btn = ButtonPriority[i];
-                if (!inputProvider.Buffer.HasBuffered(btn, frame))
+                if (!ActiveInput.Buffer.HasBuffered(btn, frame))
                 {
                     continue;
                 }
@@ -349,7 +357,7 @@ namespace DominicanStreet.Combat
                     continue;
                 }
 
-                inputProvider.Buffer.TryConsume(btn, frame);
+                ActiveInput.Buffer.TryConsume(btn, frame);
                 StartMove(move);
                 return;
             }

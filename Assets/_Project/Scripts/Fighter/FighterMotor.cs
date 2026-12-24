@@ -29,6 +29,14 @@ namespace DominicanStreet.Fighter
         [SerializeField] private float stageZ;
         [SerializeField] private float groundY;
 
+        private IFighterInputSource _inputSourceOverride;
+        private IFighterInputSource ActiveInput => _inputSourceOverride ?? inputProvider;
+
+        public void SetInputSource(IFighterInputSource source)
+        {
+            _inputSourceOverride = source;
+        }
+
         public float PosX { get; private set; }
         public float PosY { get; private set; }
         public float VelX { get; private set; }
@@ -72,7 +80,7 @@ namespace DominicanStreet.Fighter
             }
 
             float dt = SimulationClock.StepDelta;
-            FighterInputFrame input = inputProvider != null ? inputProvider.CurrentInput : FighterInputFrame.Empty;
+            FighterInputFrame input = ActiveInput != null ? ActiveInput.CurrentInput : FighterInputFrame.Empty;
 
             if (IsGrounded)
             {
@@ -197,9 +205,9 @@ namespace DominicanStreet.Fighter
 
         private bool ShouldResolvePushbox()
         {
-            if (inputProvider != null && opponent.inputProvider != null)
+            if (ActiveInput != null && opponent.ActiveInput != null)
             {
-                return inputProvider.Slot < opponent.inputProvider.Slot;
+                return ActiveInput.Slot < opponent.ActiveInput.Slot;
             }
 
             return string.CompareOrdinal(gameObject.name, opponent.gameObject.name) < 0;

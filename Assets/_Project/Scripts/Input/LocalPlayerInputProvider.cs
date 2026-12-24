@@ -15,7 +15,7 @@ namespace DominicanStreet.Input
     /// una vez por cada paso fijo del SimulationClock (60 Hz).
     /// Acumula pulsaciones rapidas entre pasos en Update() para no perder inputs.
     /// </summary>
-    public class LocalPlayerInputProvider : MonoBehaviour, IFighterTickable
+    public class LocalPlayerInputProvider : MonoBehaviour, IFighterTickable, IFighterInputSource
     {
         [Header("Jugador")]
         [SerializeField] private PlayerSlot playerSlot = PlayerSlot.Player1;
