@@ -1,3 +1,4 @@
+using System;
 using DominicanStreet.Core;
 using DominicanStreet.Fighter;
 using DominicanStreet.Input;
@@ -58,6 +59,11 @@ namespace DominicanStreet.Combat
         public FighterHealth Health => health;
         public FighterMotor Motor => motor;
         public SimulationClock Clock => simulationClock;
+
+        /// <summary>
+        /// Se dispara al conectar un golpe o bloqueo: (posicion en mundo, MoveData, si fue bloqueado).
+        /// </summary>
+        public event Action<Vector3, MoveData, bool> OnHitLanded;
 
         /// <summary>
         /// Cuando es true (ej. en hitstun/blockstun en la Tarea 6), no puede iniciar nuevos ataques.
@@ -178,6 +184,11 @@ namespace DominicanStreet.Combat
                         {
                             simulationClock.TriggerHitstop(CurrentMove.hitstopFrames);
                         }
+
+                        // Punto de impacto en el solape entre hitbox y hurtbox.
+                        float hitX = Mathf.Clamp(targetHurtbox.Center.x, ActiveHitbox.MinX, ActiveHitbox.MaxX);
+                        float hitY = Mathf.Clamp(targetHurtbox.Center.y, ActiveHitbox.MinY, ActiveHitbox.MaxY);
+                        OnHitLanded?.Invoke(new Vector3(hitX, hitY, 0f), CurrentMove, blocked);
                     }
                 }
             }
